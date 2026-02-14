@@ -37,7 +37,7 @@ func Test_generateRandomElements(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			got := generateRandomElements(tt.size)
 
-			if tt.size <= 0 || tt.size > 100_000_000 {
+			if tt.size <= 0 {
 				require.Nil(t, got, "expected nil for too large size")
 				return
 
@@ -50,70 +50,75 @@ func Test_generateRandomElements(t *testing.T) {
 }
 
 func Test_maximum(t *testing.T) {
-	tests := []struct {
+	type tc struct {
 		name string
-		size int
-		max  int
-	}{
+		data func() []int
+		want int
+	}
+
+	tests := []tc{
 		{
 			name: "empty slice",
-			size: 0,
-			max:  0,
+			data: func() []int { return []int{} },
+			want: 0,
 		},
 		{
 			name: "max at start",
-			size: 100_000,
-			max:  10,
+			data: func() []int {
+				n := 100_000
+				a := make([]int, n)
+				for i := range a {
+					a[i] = i % 10
+				}
+				a[0] = 10
+				return a
+			},
+			want: 10,
 		},
 		{
 			name: "max in middle",
-			size: 100_000,
-			max:  10,
+			data: func() []int {
+				n := 100_000
+				a := make([]int, n)
+				for i := range a {
+					a[i] = i % 10
+				}
+				a[n/2] = 10
+				return a
+			},
+			want: 10,
 		},
 		{
 			name: "max at end",
-			size: 100_000,
-			max:  10,
+			data: func() []int {
+				n := 100_000
+				a := make([]int, n)
+				for i := range a {
+					a[i] = i % 10
+				}
+				a[n-1] = 10
+				return a
+			},
+			want: 10,
 		},
 		{
-			name: "ALL 1",
-			size: 100_000,
-			max:  1,
+			name: "all ones",
+			data: func() []int {
+				n := 100_000
+				a := make([]int, n)
+				for i := range a {
+					a[i] = 1
+				}
+				return a
+			},
+			want: 1,
 		},
 	}
+
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			if tt.size == 0 {
-				got := maximum([]int{})
-				assert.Equal(t, tt.max, got)
-				return
-			}
-			//data := generateRandomElements(tt.size)
-			data := make([]int, tt.size) // тут я не знаю как лучше просто заполнить слайз числами и положить максимум в нужное место или использовать generateRandomElements
-
-			for i := 0; i < tt.size; i++ {
-				data[i] = i % 10
-			}
-
-			switch tt.name {
-			case "max at start":
-				data[0] = tt.max
-			case "max in middle":
-				data[tt.size/2] = tt.max
-			case "max at end":
-				data[tt.size-1] = tt.max
-			case "ALL 1":
-				for i := 0; i < tt.size; i++ {
-					data[i] = 1
-				}
-			default:
-				require.Fail(t, "unknown test case name")
-			}
-
-			got := maximum(data)
-
-			assert.Equal(t, tt.max, got)
-
+			got := maximum(tt.data())
+			assert.Equal(t, tt.want, got)
 		})
 	}
 }
